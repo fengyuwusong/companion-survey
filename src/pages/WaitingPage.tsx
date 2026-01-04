@@ -1,13 +1,55 @@
-import { useEffect } from 'react'
+import { useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Button } from '@/components/ui'
-import { useResultsStore, useConnectionStore } from '@/store'
+import { useResultsStore, useConnectionStore, useSurveyStore } from '@/store'
+import { type P2PMessage, createP2PMessage } from '@/services/webrtc/PeerConnection'
+import type { SurveyResults } from '@/types'
 
 export default function WaitingPage() {
   const navigate = useNavigate()
+  const { resultsA, resultsB, setResultsA, setResultsB } = useResultsStore()
   const hasAllResults = useResultsStore((s) => s.hasAllResults())
-  const peerCompleted = useConnectionStore((s) => s.peerCompleted)
+  const { peerCompleted, peerConnection, mode } = useConnectionStore()
+  const participant = useSurveyStore((s) => s.participant)
+
+  // 处理 P2P 消息
+  const handleP2PMessage = useCallback((data: unknown) => {
+    const msg = data as P2PMessage
+    console.log('WaitingPage 收到 P2P 消息:', msg)
+
+    if (msg.type === 'SURVEY_COMPLETE') {
+      const payload = msg.payload as { participant: 'A' | 'B'; results: SurveyResults }
+      if (payload.participant === 'A') {
+        setResultsA(payload.results)
+      } else {
+        setResultsB(payload.results)
+      }
+    } else if (msg.type === 'SYNC_STATUS') {
+      // 对方请求同步状态，发送自己的结果
+      const myResults = participant === 'A' ? resultsA : resultsB
+      if (myResults && peerConnection) {
+        peerConnection.sendMessage(createP2PMessage('SURVEY_COMPLETE', {
+          participant,
+          results: myResults
+        }))
+      }
+    }
+  }, [setResultsA, setResultsB, participant, resultsA, resultsB, peerConnection])
+
+  // 监听 P2P 消息
+  useEffect(() => {
+    if (mode === 'lan' && peerConnection) {
+      // 设置消息处理器
+      peerConnection['callbacks'] = {
+        ...peerConnection['callbacks'],
+        onMessage: handleP2PMessage
+      }
+
+      // 请求对方同步状态
+      peerConnection.sendMessage(createP2PMessage('SYNC_STATUS', {}))
+    }
+  }, [mode, peerConnection, handleP2PMessage])
 
   // 双方都完成时自动跳转
   useEffect(() => {

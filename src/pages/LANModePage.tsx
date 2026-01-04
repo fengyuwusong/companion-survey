@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Button, QRCodeDisplay, QRCodeScanner } from '@/components/ui'
@@ -6,6 +6,7 @@ import { useSurveyStore, useResultsStore, useConnectionStore } from '@/store'
 import {
   PeerConnectionService,
   type P2PMessage,
+  createP2PMessage,
 } from '@/services/webrtc/PeerConnection'
 import type { SurveyResults } from '@/types'
 
@@ -22,42 +23,53 @@ export default function LANModePage() {
   const [connectionStatus, setConnectionStatus] = useState<string>('未连接')
   const [showScanner, setShowScanner] = useState(false)
 
-  const peerRef = useRef<PeerConnectionService | null>(null)
-
   const { setParticipant, fullReset } = useSurveyStore()
-  const { setResultsA, setResultsB, resultsA } = useResultsStore()
-  const { setRole, setStatus } = useConnectionStore()
+  const { setResultsA, setResultsB, resultsA, resultsB } = useResultsStore()
+  const { setRole, setStatus, setPeerConnection, peerConnection } = useConnectionStore()
   const resetResults = useResultsStore((s) => s.reset)
+
+  // 处理收到的 P2P 消息
+  const handleMessage = useCallback((data: unknown) => {
+    const msg = data as P2PMessage
+    console.log('收到 P2P 消息:', msg)
+
+    if (msg.type === 'SURVEY_COMPLETE') {
+      // 根据收到的结果里的 participant 标识来设置
+      const payload = msg.payload as { participant: 'A' | 'B'; results: SurveyResults }
+      if (payload.participant === 'A') {
+        setResultsA(payload.results)
+      } else {
+        setResultsB(payload.results)
+      }
+    } else if (msg.type === 'SYNC_STATUS') {
+      // 对方请求同步状态
+      const myResults = resultsA || resultsB
+      if (myResults) {
+        const participant = resultsA ? 'A' : 'B'
+        peerConnection?.sendMessage(createP2PMessage('SURVEY_COMPLETE', { participant, results: myResults }))
+      }
+    }
+  }, [setResultsA, setResultsB, resultsA, resultsB, peerConnection])
+
+  // 检查是否双方都完成，自动跳转结果页
+  useEffect(() => {
+    if (resultsA && resultsB) {
+      navigate('/results')
+    }
+  }, [resultsA, resultsB, navigate])
 
   // 清理连接
   useEffect(() => {
     return () => {
-      peerRef.current?.close()
+      // 组件卸载时不关闭连接，因为答题时还需要用
     }
   }, [])
 
-  // 处理收到的消息
-  const handleMessage = (data: unknown) => {
-    const msg = data as P2PMessage
-    if (msg.type === 'SURVEY_COMPLETE') {
-      const results = msg.payload as SurveyResults
-      // 判断是 A 还是 B 的结果
-      if (resultsA) {
-        setResultsB(results)
-      } else {
-        setResultsA(results)
-      }
-      // 如果双方都完成，跳转到结果页
-      if (resultsA || results) {
-        navigate('/results')
-      }
-    }
-  }
-
   // 初始化 PeerConnection
-  const initPeer = () => {
-    peerRef.current = new PeerConnectionService({
+  const initPeer = useCallback(() => {
+    const peer = new PeerConnectionService({
       onStateChange: (state) => {
+        console.log('P2P 状态变化:', state)
         switch (state) {
           case 'connecting':
             setConnectionStatus('连接中...')
@@ -78,23 +90,27 @@ export default function LANModePage() {
       },
       onMessage: handleMessage,
       onError: (err) => {
+        console.error('P2P 错误:', err)
         setError(err.message)
       },
     })
-  }
+    setPeerConnection(peer)
+    return peer
+  }, [handleMessage, setStatus, setPeerConnection])
 
   // 创建 Offer（主机方）
   const handleCreateOffer = async () => {
     setIsProcessing(true)
     setError(null)
     try {
-      initPeer()
-      const code = await peerRef.current!.createOffer()
+      const peer = initPeer()
+      const code = await peer.createOffer()
       setOfferCode(code)
       setStep('wait-answer')
       setRole('initiator')
     } catch (err) {
-      setError('创建连接失败')
+      console.error('创建 Offer 失败:', err)
+      setError('创建连接失败: ' + (err instanceof Error ? err.message : '未知错误'))
     } finally {
       setIsProcessing(false)
     }
@@ -109,9 +125,10 @@ export default function LANModePage() {
     setIsProcessing(true)
     setError(null)
     try {
-      await peerRef.current!.handleAnswer(inputCode.trim())
+      await peerConnection!.handleAnswer(inputCode.trim())
       // 连接成功后会通过 onStateChange 回调处理
     } catch (err) {
+      console.error('处理 Answer 失败:', err)
       setError('应答码无效，请检查后重试')
     } finally {
       setIsProcessing(false)
@@ -127,12 +144,13 @@ export default function LANModePage() {
     setIsProcessing(true)
     setError(null)
     try {
-      initPeer()
-      const answer = await peerRef.current!.handleOfferAndCreateAnswer(inputCode.trim())
+      const peer = initPeer()
+      const answer = await peer.handleOfferAndCreateAnswer(inputCode.trim())
       setAnswerCode(answer)
       setStep('send-answer')
       setRole('joiner')
     } catch (err) {
+      console.error('处理 Offer 失败:', err)
       setError('连接码无效，请检查后重试')
     } finally {
       setIsProcessing(false)
@@ -148,9 +166,22 @@ export default function LANModePage() {
   }
 
   // 复制到剪贴板
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text)
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      // 降级方案
+      const textarea = document.createElement('textarea')
+      textarea.value = text
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textarea)
+    }
   }
+
+  // 检查二维码数据是否过大
+  const isCodeTooLarge = (code: string) => code.length > 2900
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100">
@@ -175,10 +206,10 @@ export default function LANModePage() {
           className="text-center mb-10"
         >
           <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mb-3">
-            局域网直连模式
+            面对面 P2P 模式
           </h1>
           <p className="text-slate-600">
-            两台设备通过局域网直接连接，无需服务器
+            两台设备直接连接，无需服务器
           </p>
           <div className="mt-2 text-sm text-slate-500">
             连接状态: <span className="font-medium">{connectionStatus}</span>
@@ -208,7 +239,7 @@ export default function LANModePage() {
                   <button
                     onClick={handleCreateOffer}
                     disabled={isProcessing}
-                    className="w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-slate-400 transition-colors"
+                    className="w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-slate-400 transition-colors disabled:opacity-50"
                   >
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-2xl">
@@ -231,7 +262,7 @@ export default function LANModePage() {
                       </div>
                       <div>
                         <div className="font-medium text-slate-800">我要加入（连接到主机）</div>
-                        <div className="text-sm text-slate-500">输入主机的连接码加入</div>
+                        <div className="text-sm text-slate-500">扫描或输入主机的连接码</div>
                       </div>
                     </div>
                   </button>
@@ -243,8 +274,8 @@ export default function LANModePage() {
                 <ol className="list-decimal list-inside mt-2 space-y-1">
                   <li>确保两台设备在同一局域网内（如同一 WiFi）</li>
                   <li>一方选择"主机"，另一方选择"加入"</li>
-                  <li>通过复制粘贴交换连接码</li>
-                  <li>连接成功后各自开始答题</li>
+                  <li>通过扫描二维码或复制粘贴交换连接码</li>
+                  <li>连接成功后各自选择身份开始答题</li>
                 </ol>
               </div>
             </>
@@ -256,15 +287,25 @@ export default function LANModePage() {
               <div className="bg-white rounded-2xl border border-slate-200 p-6">
                 <h2 className="font-semibold text-slate-800 mb-4">步骤 1：发送连接码给对方</h2>
 
-                {/* 二维码显示 */}
-                <div className="flex justify-center mb-6">
-                  <QRCodeDisplay value={offerCode} size={180} title="让对方扫描此二维码" />
-                </div>
+                {/* 二维码显示 - 仅当数据量不太大时显示 */}
+                {!isCodeTooLarge(offerCode) ? (
+                  <div className="flex justify-center mb-6">
+                    <QRCodeDisplay value={offerCode} size={180} title="让对方扫描此二维码" />
+                  </div>
+                ) : (
+                  <div className="text-center mb-6 p-4 bg-amber-50 rounded-xl">
+                    <p className="text-amber-700 text-sm">
+                      连接码较长，请使用复制粘贴方式
+                    </p>
+                  </div>
+                )}
 
                 {/* 分隔线 */}
                 <div className="flex items-center gap-3 mb-4">
                   <div className="flex-1 h-px bg-slate-200" />
-                  <span className="text-xs text-slate-400">或复制文本</span>
+                  <span className="text-xs text-slate-400">
+                    {isCodeTooLarge(offerCode) ? '复制连接码' : '或复制文本'}
+                  </span>
                   <div className="flex-1 h-px bg-slate-200" />
                 </div>
 
@@ -381,14 +422,24 @@ export default function LANModePage() {
               <h2 className="font-semibold text-slate-800 mb-4">将应答码发送给主机</h2>
 
               {/* 二维码显示 */}
-              <div className="flex justify-center mb-6">
-                <QRCodeDisplay value={answerCode} size={180} title="让主机扫描此二维码" />
-              </div>
+              {!isCodeTooLarge(answerCode) ? (
+                <div className="flex justify-center mb-6">
+                  <QRCodeDisplay value={answerCode} size={180} title="让主机扫描此二维码" />
+                </div>
+              ) : (
+                <div className="text-center mb-6 p-4 bg-amber-50 rounded-xl">
+                  <p className="text-amber-700 text-sm">
+                    应答码较长，请使用复制粘贴方式
+                  </p>
+                </div>
+              )}
 
               {/* 分隔线 */}
               <div className="flex items-center gap-3 mb-4">
                 <div className="flex-1 h-px bg-slate-200" />
-                <span className="text-xs text-slate-400">或复制文本</span>
+                <span className="text-xs text-slate-400">
+                  {isCodeTooLarge(answerCode) ? '复制应答码' : '或复制文本'}
+                </span>
                 <div className="flex-1 h-px bg-slate-200" />
               </div>
 
@@ -422,7 +473,7 @@ export default function LANModePage() {
                   </svg>
                 </div>
                 <h2 className="text-xl font-semibold text-slate-800 mb-2">连接成功！</h2>
-                <p className="text-slate-600">现在可以各自开始答题了</p>
+                <p className="text-slate-600">请选择你的身份，然后开始答题</p>
               </div>
 
               <div className="space-y-3">

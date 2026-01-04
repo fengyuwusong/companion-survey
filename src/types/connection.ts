@@ -1,5 +1,5 @@
-// 连接模式
-export type ConnectionMode = 'local' | 'cloud' | 'lan'
+// 连接模式: local(本地同屏) 或 lan(P2P直连)
+export type ConnectionMode = 'local' | 'lan'
 
 // 连接角色
 export type ConnectionRole = 'initiator' | 'joiner'
@@ -12,16 +12,6 @@ export type ConnectionStatus =
   | 'connecting'
   | 'connected'
   | 'error'
-
-// 连接状态管理
-export interface ConnectionState {
-  mode: ConnectionMode | null
-  role: ConnectionRole | null
-  status: ConnectionStatus
-  roomCode: string | null
-  error: string | null
-  peerCompleted: boolean
-}
 
 // WebRTC 信令数据
 export interface SignalData {
@@ -41,13 +31,4 @@ export interface P2PMessage {
   type: P2PMessageType
   payload?: unknown
   timestamp: number
-}
-
-// 云服务信令接口（用户实现）
-export interface SignalingService {
-  createRoom(): Promise<string>
-  joinRoom(roomCode: string): Promise<void>
-  sendSignal(data: SignalData): Promise<void>
-  onSignal(callback: (data: SignalData) => void): () => void
-  close(): void
 }
