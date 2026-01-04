@@ -80,17 +80,21 @@ export default function SurveyPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100">
+    <div
+      className="min-h-screen"
+      style={{ background: 'linear-gradient(to bottom, var(--bg-gradient-from), var(--bg-gradient-to))' }}
+    >
       <div className="container mx-auto px-4 py-6 max-w-2xl">
         {/* 顶部进度条 */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-slate-500">
+            <span className="text-sm" style={{ color: 'var(--text-muted)' }}>
               {participant} 正在答题
             </span>
             <button
               onClick={() => navigate(mode === 'local' ? '/local' : '/mode')}
-              className="text-sm text-slate-500 hover:text-slate-700"
+              className="text-sm transition-colors"
+              style={{ color: 'var(--text-muted)' }}
             >
               退出
             </button>
@@ -137,7 +141,10 @@ export default function SurveyPage() {
         </div>
 
         {/* 快捷键提示 */}
-        <p className="text-center text-xs text-slate-400 mt-6">
+        <p
+          className="text-center text-xs mt-6"
+          style={{ color: 'var(--text-muted)' }}
+        >
           提示：按数字键 1-4 可快速选择评分
         </p>
       </div>

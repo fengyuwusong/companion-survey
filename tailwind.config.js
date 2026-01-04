@@ -7,6 +7,31 @@ export default {
   theme: {
     extend: {
       colors: {
+        // 主题变量 - 通过 CSS 变量动态切换
+        theme: {
+          'bg-primary': 'var(--bg-primary)',
+          'bg-secondary': 'var(--bg-secondary)',
+          'card-bg': 'var(--card-bg)',
+          'card-border': 'var(--card-border)',
+          'text-primary': 'var(--text-primary)',
+          'text-secondary': 'var(--text-secondary)',
+          'text-muted': 'var(--text-muted)',
+          'btn-primary': 'var(--btn-primary)',
+          'btn-primary-hover': 'var(--btn-primary-hover)',
+          'btn-primary-text': 'var(--btn-primary-text)',
+          'btn-secondary': 'var(--btn-secondary)',
+          'btn-secondary-hover': 'var(--btn-secondary-hover)',
+          'btn-secondary-text': 'var(--btn-secondary-text)',
+          'accent-primary': 'var(--accent-primary)',
+          'accent-secondary': 'var(--accent-secondary)',
+          'border-default': 'var(--border-default)',
+          'border-active': 'var(--border-active)',
+          'progress-bg': 'var(--progress-bg)',
+          'progress-fill': 'var(--progress-fill)',
+          'block-dark': 'var(--block-dark)',
+          'block-dark-text': 'var(--block-dark-text)',
+        },
+        // 保留原有颜色用于兼容
         primary: {
           50: '#f8fafc',
           100: '#f1f5f9',
@@ -44,6 +69,12 @@ export default {
           '"Noto Sans SC"',
           'sans-serif',
         ],
+      },
+      boxShadow: {
+        'theme': '0 4px 6px -1px var(--card-shadow), 0 2px 4px -2px var(--card-shadow)',
+      },
+      backgroundImage: {
+        'theme-gradient': 'linear-gradient(to bottom, var(--bg-gradient-from), var(--bg-gradient-to))',
       },
     },
   },

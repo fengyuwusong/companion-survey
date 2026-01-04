@@ -12,18 +12,13 @@ export function Card({
   className,
   variant = 'default',
   padding = 'md',
+  style,
   ...props
 }: CardProps) {
   return (
     <div
       className={clsx(
-        'bg-white rounded-2xl',
-        // 变体
-        {
-          'border border-slate-200': variant === 'default',
-          'border-2 border-slate-300': variant === 'bordered',
-          'shadow-lg shadow-slate-200/50': variant === 'elevated',
-        },
+        'rounded-2xl',
         // 内边距
         {
           'p-0': padding === 'none',
@@ -33,6 +28,18 @@ export function Card({
         },
         className
       )}
+      style={{
+        backgroundColor: 'var(--card-bg)',
+        border:
+          variant === 'bordered'
+            ? '2px solid var(--border-active)'
+            : '1px solid var(--card-border)',
+        boxShadow:
+          variant === 'elevated'
+            ? '0 10px 15px -3px var(--card-shadow), 0 4px 6px -4px var(--card-shadow)'
+            : undefined,
+        ...style,
+      }}
       {...props}
     >
       {children}
@@ -61,11 +68,13 @@ export function CardTitle({
   children,
   className,
   as: Component = 'h3',
+  style,
   ...props
 }: CardTitleProps) {
   return (
     <Component
-      className={clsx('text-xl font-semibold text-slate-900', className)}
+      className={clsx('text-xl font-semibold', className)}
+      style={{ color: 'var(--text-primary)', ...style }}
       {...props}
     >
       {children}
@@ -80,10 +89,15 @@ interface CardDescriptionProps extends HTMLAttributes<HTMLParagraphElement> {
 export function CardDescription({
   children,
   className,
+  style,
   ...props
 }: CardDescriptionProps) {
   return (
-    <p className={clsx('text-sm text-slate-500 mt-1', className)} {...props}>
+    <p
+      className={clsx('text-sm mt-1', className)}
+      style={{ color: 'var(--text-muted)', ...style }}
+      {...props}
+    >
       {children}
     </p>
   )
@@ -105,9 +119,13 @@ interface CardFooterProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode
 }
 
-export function CardFooter({ children, className, ...props }: CardFooterProps) {
+export function CardFooter({ children, className, style, ...props }: CardFooterProps) {
   return (
-    <div className={clsx('mt-4 pt-4 border-t border-slate-100', className)} {...props}>
+    <div
+      className={clsx('mt-4 pt-4', className)}
+      style={{ borderTop: '1px solid var(--border-default)', ...style }}
+      {...props}
+    >
       {children}
     </div>
   )

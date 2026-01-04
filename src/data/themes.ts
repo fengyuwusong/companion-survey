@@ -1,0 +1,180 @@
+import type { Theme, ThemeId } from '@/types/theme'
+
+// 极简现代风 - 当前默认主题
+const minimalTheme: Theme = {
+  id: 'minimal',
+  name: '极简现代',
+  description: '简约灰色调，专注内容',
+  colors: {
+    bgPrimary: '#f8fafc',
+    bgSecondary: '#f1f5f9',
+    bgGradientFrom: '#f8fafc',
+    bgGradientTo: '#f1f5f9',
+    cardBg: '#ffffff',
+    cardBorder: '#e2e8f0',
+    cardShadow: 'rgba(148, 163, 184, 0.1)',
+    textPrimary: '#0f172a',
+    textSecondary: '#475569',
+    textMuted: '#94a3b8',
+    btnPrimary: '#0f172a',
+    btnPrimaryHover: '#1e293b',
+    btnPrimaryText: '#ffffff',
+    btnSecondary: '#f1f5f9',
+    btnSecondaryHover: '#e2e8f0',
+    btnSecondaryText: '#0f172a',
+    accentPrimary: '#334155',
+    accentSecondary: '#64748b',
+    borderDefault: '#e2e8f0',
+    borderActive: '#334155',
+    progressBg: '#e2e8f0',
+    progressFill: '#334155',
+    blockDark: '#1e293b',
+    blockDarkText: '#ffffff',
+  },
+}
+
+// 浪漫粉紫风
+const romanticTheme: Theme = {
+  id: 'romantic',
+  name: '浪漫粉紫',
+  description: '温馨浪漫，适合情侣',
+  colors: {
+    bgPrimary: '#fdf4ff',
+    bgSecondary: '#fae8ff',
+    bgGradientFrom: '#fdf4ff',
+    bgGradientTo: '#f5d0fe',
+    cardBg: '#ffffff',
+    cardBorder: '#f0abfc',
+    cardShadow: 'rgba(240, 171, 252, 0.2)',
+    textPrimary: '#701a75',
+    textSecondary: '#a21caf',
+    textMuted: '#c026d3',
+    btnPrimary: '#a21caf',
+    btnPrimaryHover: '#86198f',
+    btnPrimaryText: '#ffffff',
+    btnSecondary: '#fae8ff',
+    btnSecondaryHover: '#f5d0fe',
+    btnSecondaryText: '#701a75',
+    accentPrimary: '#c026d3',
+    accentSecondary: '#d946ef',
+    borderDefault: '#f0abfc',
+    borderActive: '#a21caf',
+    progressBg: '#f5d0fe',
+    progressFill: '#a21caf',
+    blockDark: '#701a75',
+    blockDarkText: '#fdf4ff',
+  },
+}
+
+// 清新自然风
+const natureTheme: Theme = {
+  id: 'nature',
+  name: '清新自然',
+  description: '绿意盎然，舒适自然',
+  colors: {
+    bgPrimary: '#f0fdf4',
+    bgSecondary: '#dcfce7',
+    bgGradientFrom: '#f0fdf4',
+    bgGradientTo: '#bbf7d0',
+    cardBg: '#ffffff',
+    cardBorder: '#86efac',
+    cardShadow: 'rgba(134, 239, 172, 0.2)',
+    textPrimary: '#14532d',
+    textSecondary: '#166534',
+    textMuted: '#22c55e',
+    btnPrimary: '#166534',
+    btnPrimaryHover: '#14532d',
+    btnPrimaryText: '#ffffff',
+    btnSecondary: '#dcfce7',
+    btnSecondaryHover: '#bbf7d0',
+    btnSecondaryText: '#14532d',
+    accentPrimary: '#22c55e',
+    accentSecondary: '#4ade80',
+    borderDefault: '#86efac',
+    borderActive: '#166534',
+    progressBg: '#bbf7d0',
+    progressFill: '#166534',
+    blockDark: '#14532d',
+    blockDarkText: '#f0fdf4',
+  },
+}
+
+// 深海蓝调风
+const oceanTheme: Theme = {
+  id: 'ocean',
+  name: '深海蓝调',
+  description: '沉稳大气，深邃宁静',
+  colors: {
+    bgPrimary: '#f0f9ff',
+    bgSecondary: '#e0f2fe',
+    bgGradientFrom: '#f0f9ff',
+    bgGradientTo: '#bae6fd',
+    cardBg: '#ffffff',
+    cardBorder: '#7dd3fc',
+    cardShadow: 'rgba(125, 211, 252, 0.2)',
+    textPrimary: '#0c4a6e',
+    textSecondary: '#075985',
+    textMuted: '#0284c7',
+    btnPrimary: '#0369a1',
+    btnPrimaryHover: '#075985',
+    btnPrimaryText: '#ffffff',
+    btnSecondary: '#e0f2fe',
+    btnSecondaryHover: '#bae6fd',
+    btnSecondaryText: '#0c4a6e',
+    accentPrimary: '#0284c7',
+    accentSecondary: '#38bdf8',
+    borderDefault: '#7dd3fc',
+    borderActive: '#0369a1',
+    progressBg: '#bae6fd',
+    progressFill: '#0369a1',
+    blockDark: '#0c4a6e',
+    blockDarkText: '#f0f9ff',
+  },
+}
+
+// 温暖夕阳风
+const sunsetTheme: Theme = {
+  id: 'sunset',
+  name: '温暖夕阳',
+  description: '暖色调，温馨舒适',
+  colors: {
+    bgPrimary: '#fffbeb',
+    bgSecondary: '#fef3c7',
+    bgGradientFrom: '#fffbeb',
+    bgGradientTo: '#fde68a',
+    cardBg: '#ffffff',
+    cardBorder: '#fcd34d',
+    cardShadow: 'rgba(252, 211, 77, 0.2)',
+    textPrimary: '#78350f',
+    textSecondary: '#92400e',
+    textMuted: '#d97706',
+    btnPrimary: '#b45309',
+    btnPrimaryHover: '#92400e',
+    btnPrimaryText: '#ffffff',
+    btnSecondary: '#fef3c7',
+    btnSecondaryHover: '#fde68a',
+    btnSecondaryText: '#78350f',
+    accentPrimary: '#d97706',
+    accentSecondary: '#f59e0b',
+    borderDefault: '#fcd34d',
+    borderActive: '#b45309',
+    progressBg: '#fde68a',
+    progressFill: '#b45309',
+    blockDark: '#78350f',
+    blockDarkText: '#fffbeb',
+  },
+}
+
+export const themes: Record<ThemeId, Theme> = {
+  minimal: minimalTheme,
+  romantic: romanticTheme,
+  nature: natureTheme,
+  ocean: oceanTheme,
+  sunset: sunsetTheme,
+}
+
+export const themeList: Theme[] = Object.values(themes)
+
+export function getTheme(id: ThemeId): Theme {
+  return themes[id]
+}
