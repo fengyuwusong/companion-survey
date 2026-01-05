@@ -53,7 +53,10 @@ export default function ResultsPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100">
+    <div
+      className="min-h-screen"
+      style={{ background: 'linear-gradient(to bottom, var(--bg-gradient-from), var(--bg-gradient-to))' }}
+    >
       <div className="container mx-auto px-4 py-8 max-w-2xl">
         {/* 标题 */}
         <motion.div
@@ -62,10 +65,13 @@ export default function ResultsPage() {
           transition={{ duration: 0.5 }}
           className="text-center mb-8"
         >
-          <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mb-2">
+          <h1
+            className="text-2xl md:text-3xl font-bold mb-2"
+            style={{ color: 'var(--text-primary)' }}
+          >
             测评结果
           </h1>
-          <p className="text-slate-600">
+          <p style={{ color: 'var(--text-secondary)' }}>
             以下是你们的答题对比分析
           </p>
         </motion.div>
@@ -81,11 +87,11 @@ export default function ResultsPage() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-                activeTab === tab.id
-                  ? 'bg-slate-800 text-white'
-                  : 'bg-white text-slate-600 hover:bg-slate-100'
-              }`}
+              className="px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors"
+              style={{
+                backgroundColor: activeTab === tab.id ? 'var(--block-dark)' : 'var(--card-bg)',
+                color: activeTab === tab.id ? 'var(--block-dark-text)' : 'var(--text-secondary)',
+              }}
             >
               {tab.label}
             </button>
@@ -110,51 +116,104 @@ export default function ResultsPage() {
 
               {/* 快速统计 */}
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-white rounded-xl border border-slate-200 p-4 text-center">
-                  <div className="text-3xl font-bold text-slate-800">
+                <div
+                  className="rounded-xl p-4 text-center"
+                  style={{
+                    backgroundColor: 'var(--card-bg)',
+                    border: '1px solid var(--card-border)',
+                  }}
+                >
+                  <div
+                    className="text-3xl font-bold"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
                     {comparison.discussionItems.length}
                   </div>
-                  <div className="text-sm text-slate-500">需要讨论的题目</div>
+                  <div className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                    需要讨论的题目
+                  </div>
                 </div>
-                <div className="bg-white rounded-xl border border-slate-200 p-4 text-center">
-                  <div className="text-3xl font-bold text-slate-800">
+                <div
+                  className="rounded-xl p-4 text-center"
+                  style={{
+                    backgroundColor: 'var(--card-bg)',
+                    border: '1px solid var(--card-border)',
+                  }}
+                >
+                  <div
+                    className="text-3xl font-bold"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
                     {comparison.totalDifference}
                   </div>
-                  <div className="text-sm text-slate-500">总分差距</div>
+                  <div className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                    总分差距
+                  </div>
                 </div>
               </div>
 
               {/* 快捷入口 */}
-              <div className="bg-white rounded-xl border border-slate-200 p-4">
-                <h3 className="font-medium text-slate-700 mb-3">快速导航</h3>
+              <div
+                className="rounded-xl p-4"
+                style={{
+                  backgroundColor: 'var(--card-bg)',
+                  border: '1px solid var(--card-border)',
+                }}
+              >
+                <h3
+                  className="font-medium mb-3"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  快速导航
+                </h3>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     onClick={() => setActiveTab('analysis')}
-                    className="text-left p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors"
+                    className="text-left p-3 rounded-lg transition-colors"
+                    style={{ backgroundColor: 'var(--bg-secondary)' }}
                   >
-                    <div className="text-sm font-medium text-slate-800">综合评估</div>
-                    <div className="text-xs text-slate-500">详细分析和建议</div>
+                    <div className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
+                      综合评估
+                    </div>
+                    <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                      详细分析和建议
+                    </div>
                   </button>
                   <button
                     onClick={() => setActiveTab('discussion')}
-                    className="text-left p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors"
+                    className="text-left p-3 rounded-lg transition-colors"
+                    style={{ backgroundColor: 'var(--bg-secondary)' }}
                   >
-                    <div className="text-sm font-medium text-slate-800">讨论指南</div>
-                    <div className="text-xs text-slate-500">分歧话题和提示</div>
+                    <div className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
+                      讨论指南
+                    </div>
+                    <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                      分歧话题和提示
+                    </div>
                   </button>
                   <button
                     onClick={() => setActiveTab('person-a')}
-                    className="text-left p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors"
+                    className="text-left p-3 rounded-lg transition-colors"
+                    style={{ backgroundColor: 'var(--bg-secondary)' }}
                   >
-                    <div className="text-sm font-medium text-slate-800">A 的详情</div>
-                    <div className="text-xs text-slate-500">查看 A 的全部答案</div>
+                    <div className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
+                      A 的详情
+                    </div>
+                    <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                      查看 A 的全部答案
+                    </div>
                   </button>
                   <button
                     onClick={() => setActiveTab('person-b')}
-                    className="text-left p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors"
+                    className="text-left p-3 rounded-lg transition-colors"
+                    style={{ backgroundColor: 'var(--bg-secondary)' }}
                   >
-                    <div className="text-sm font-medium text-slate-800">B 的详情</div>
-                    <div className="text-xs text-slate-500">查看 B 的全部答案</div>
+                    <div className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
+                      B 的详情
+                    </div>
+                    <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                      查看 B 的全部答案
+                    </div>
                   </button>
                 </div>
               </div>
@@ -166,8 +225,17 @@ export default function ResultsPage() {
           )}
 
           {activeTab === 'radar' && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-6">
-              <h2 className="font-semibold text-slate-800 mb-4 text-center">
+            <div
+              className="rounded-2xl p-6"
+              style={{
+                backgroundColor: 'var(--card-bg)',
+                border: '1px solid var(--card-border)',
+              }}
+            >
+              <h2
+                className="font-semibold mb-4 text-center"
+                style={{ color: 'var(--text-primary)' }}
+              >
                 五维度对比图
               </h2>
               <RadarChart
