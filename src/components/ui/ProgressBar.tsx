@@ -21,24 +21,28 @@ export function ProgressBar({
     <div className={clsx('w-full', className)}>
       {showLabel && (
         <div className="flex justify-between mb-1">
-          <span className="text-sm text-slate-600">
+          <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
             {value} / {max}
           </span>
-          <span className="text-sm text-slate-500">{Math.round(percent)}%</span>
+          <span className="text-sm" style={{ color: 'var(--text-muted)' }}>
+            {Math.round(percent)}%
+          </span>
         </div>
       )}
       <div
-        className={clsx('w-full bg-slate-200 rounded-full overflow-hidden', {
+        className={clsx('w-full rounded-full overflow-hidden', {
           'h-1': size === 'sm',
           'h-2': size === 'md',
           'h-3': size === 'lg',
         })}
+        style={{ backgroundColor: 'var(--progress-bg)' }}
       >
         <div
-          className={clsx(
-            'h-full bg-slate-700 rounded-full transition-all duration-300 ease-out'
-          )}
-          style={{ width: `${percent}%` }}
+          className="h-full rounded-full transition-all duration-300 ease-out"
+          style={{
+            width: `${percent}%`,
+            backgroundColor: 'var(--progress-fill)',
+          }}
         />
       </div>
     </div>
@@ -57,14 +61,18 @@ export function StepProgress({ current, total, className }: StepProgressProps) {
       {Array.from({ length: total }, (_, i) => (
         <div
           key={i}
-          className={clsx(
-            'h-1.5 rounded-full transition-all duration-300',
-            i < current
-              ? 'bg-slate-700 flex-1'
-              : i === current
-                ? 'bg-slate-400 flex-[2]'
-                : 'bg-slate-200 flex-1'
-          )}
+          className={clsx('h-1.5 rounded-full transition-all duration-300', {
+            'flex-1': i !== current,
+            'flex-[2]': i === current,
+          })}
+          style={{
+            backgroundColor:
+              i < current
+                ? 'var(--progress-fill)'
+                : i === current
+                  ? 'var(--accent-secondary)'
+                  : 'var(--progress-bg)',
+          }}
         />
       ))}
     </div>

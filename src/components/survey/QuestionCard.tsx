@@ -27,12 +27,15 @@ export function QuestionCard({
       className="w-full"
     >
       {/* 题号 */}
-      <div className="text-sm text-slate-400 mb-2">
+      <div className="text-sm mb-2" style={{ color: 'var(--text-muted)' }}>
         第 {questionNumber} 题 / 共 {totalQuestions} 题
       </div>
 
       {/* 题目内容 */}
-      <h2 className="text-xl md:text-2xl font-medium text-slate-800 mb-8 leading-relaxed">
+      <h2
+        className="text-xl md:text-2xl font-medium mb-8 leading-relaxed"
+        style={{ color: 'var(--text-primary)' }}
+      >
         {question.text}
       </h2>
 
@@ -44,29 +47,32 @@ export function QuestionCard({
             onClick={() => onSelectScore(score)}
             className={clsx(
               'w-full text-left p-4 rounded-xl border-2 transition-all duration-200',
-              'hover:border-slate-400 hover:bg-slate-50',
-              'focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2',
-              selectedScore === score
-                ? 'border-slate-700 bg-slate-50'
-                : 'border-slate-200 bg-white'
+              'focus:outline-none focus:ring-2 focus:ring-offset-2'
             )}
+            style={{
+              backgroundColor: selectedScore === score ? 'var(--bg-secondary)' : 'var(--card-bg)',
+              borderColor: selectedScore === score ? 'var(--border-active)' : 'var(--border-default)',
+            }}
           >
             <div className="flex items-center gap-4">
               {/* 分数圆圈 */}
               <div
-                className={clsx(
-                  'w-10 h-10 rounded-full flex items-center justify-center text-lg font-semibold transition-colors',
-                  selectedScore === score
-                    ? 'bg-slate-700 text-white'
-                    : 'bg-slate-100 text-slate-600'
-                )}
+                className="w-10 h-10 rounded-full flex items-center justify-center text-lg font-semibold transition-colors"
+                style={{
+                  backgroundColor: selectedScore === score ? 'var(--accent-primary)' : 'var(--bg-secondary)',
+                  color: selectedScore === score ? 'var(--btn-primary-text)' : 'var(--text-secondary)',
+                }}
               >
                 {score}
               </div>
               {/* 文字说明 */}
               <div>
-                <div className="font-medium text-slate-800">{label}</div>
-                <div className="text-sm text-slate-500">{description}</div>
+                <div className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                  {label}
+                </div>
+                <div className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                  {description}
+                </div>
               </div>
             </div>
           </button>
